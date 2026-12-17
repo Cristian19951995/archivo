@@ -5,7 +5,6 @@ const BUCKET = 'archivos-publicos';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let todosLosArchivos = [];
 
-// Configuración Drag & Drop y selección múltiple
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('fileInput');
 
@@ -23,7 +22,6 @@ fileInput.addEventListener('change', () => {
   if (fileInput.files.length) subirMultiples(fileInput.files);
 });
 
-// Subida paralela rápida
 async function subirMultiples(archivos) {
   const estado = document.getElementById('estado');
   const lista = Array.from(archivos);
@@ -50,7 +48,6 @@ async function subirMultiples(archivos) {
   }
 }
 
-// Carga rápida ordenada por más recientes
 async function cargarArchivos() {
   const { data, error } = await supabaseClient.storage.from(BUCKET).list('', {
     limit: 200,
@@ -58,7 +55,7 @@ async function cargarArchivos() {
   });
 
   if (error) {
-    document.getElementById('stats').textContent = 'Error al conectar con Supabase';
+    document.getElementById('stats').textContent = 'Error al conectar: ' + error.message;
     return;
   }
 
@@ -66,7 +63,6 @@ async function cargarArchivos() {
   filtrarArchivos();
 }
 
-// Filtrado y búsqueda instantánea en memoria (0 ms de espera)
 function filtrarArchivos() {
   const texto = document.getElementById('buscador').value.toLowerCase();
   const tipo = document.getElementById('filtroTipo').value;
