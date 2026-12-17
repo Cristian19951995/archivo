@@ -22,63 +22,67 @@
       color: var(--text);
       max-width: 1100px;
       margin: 0 auto;
-      padding: 24px 16px;
+      padding: 20px 16px;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
-    h1 { font-size: 1.5rem; }
-    .stats { color: var(--muted); font-size: 0.9rem; }
+    h1 { font-size: 1.4rem; }
+    .stats { color: var(--muted); font-size: 0.85rem; }
     .dropzone {
       border: 2px dashed var(--border);
       background: var(--card);
       border-radius: 12px;
-      padding: 36px 20px;
+      padding: 24px 16px;
       text-align: center;
       cursor: pointer;
       transition: 0.2s;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--primary);
       background: #1e293b99;
     }
-    .dropzone p { color: var(--muted); margin-top: 8px; font-size: 0.9rem; }
+    .dropzone p { color: var(--muted); margin-top: 6px; font-size: 0.85rem; }
     .btn {
       background: var(--primary);
       color: white;
       border: none;
-      padding: 10px 18px;
+      padding: 8px 16px;
       border-radius: 8px;
       font-weight: 600;
+      font-size: 0.85rem;
       cursor: pointer;
       transition: 0.2s;
     }
     .btn:hover { background: var(--primary-hover); }
     .toolbar {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     input[type="text"], select {
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 8px;
+      font-size: 0.85rem;
       outline: none;
     }
-    input[type="text"] { flex: 1; min-width: 220px; }
+    input[type="text"] { flex: 1; min-width: 200px; }
+
+    /* Cuadrícula más compacta */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
     }
     .file-card {
       background: var(--card);
@@ -89,37 +93,51 @@
       flex-direction: column;
       justify-content: space-between;
     }
+
+    /* Portada compacta centrada en el tipo de archivo */
     .preview {
-      height: 160px;
+      height: 86px;
       background: #020617;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
     }
-    .preview img, .preview video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .preview .icon { font-size: 1.5rem; line-height: 1; }
+    .preview .type-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
     }
-    .preview .icon { font-size: 2.5rem; color: var(--muted); }
-    .info { padding: 12px; }
+
+    /* Colores por categoría */
+    .type-img .type-badge { background: #1d4ed833; color: #60a5fa; border: 1px solid #3b82f655; }
+    .type-vid .type-badge { background: #7e22ce33; color: #c084fc; border: 1px solid #a855f755; }
+    .type-aud .type-badge { background: #0e749033; color: #22d3ee; border: 1px solid #06b6d455; }
+    .type-doc .type-badge { background: #b4530933; color: #fbbf24; border: 1px solid #f59e0b55; }
+
+    .info { padding: 10px; }
     .name {
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
-    .meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 12px; }
-    .actions { display: flex; gap: 6px; }
+    .meta { font-size: 0.7rem; color: var(--muted); margin-bottom: 8px; }
+    .actions { display: flex; gap: 4px; }
     .actions button, .actions a {
       flex: 1;
       text-align: center;
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 0.8rem;
+      padding: 5px 6px;
+      border-radius: 5px;
+      font-size: 0.72rem;
       text-decoration: none;
       border: none;
       cursor: pointer;
@@ -127,8 +145,8 @@
     }
     .btn-open { background: #334155; color: var(--text); }
     .btn-copy { background: var(--primary); color: white; }
-    .btn-del { background: var(--danger); color: white; flex: 0 0 auto; }
-    #estado { margin-top: 12px; font-size: 0.9rem; color: #38bdf8; }
+    .btn-del { background: var(--danger); color: white; flex: 0 0 auto; padding: 5px 8px; }
+    #estado { margin-top: 10px; font-size: 0.85rem; color: #38bdf8; }
   </style>
 </head>
 <body>
@@ -139,7 +157,7 @@
 
   <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
     <button class="btn" type="button">Seleccionar archivos</button>
-    <p>O arrastra y suelta múltiples archivos aquí (conexión directa sin librerías)</p>
+    <p>O arrastra y suelta múltiples archivos aquí</p>
     <input type="file" id="fileInput" multiple hidden>
     <div id="estado"></div>
   </div>
@@ -260,6 +278,25 @@
       }
     }
 
+    function obtenerInfoTipo(ext) {
+      if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) {
+        return { clase: 'type-img', icono: '🖼️', etiqueta: ext.toUpperCase() };
+      }
+      if (['mp4', 'webm', 'mov', 'mkv', 'avi'].includes(ext)) {
+        return { clase: 'type-vid', icono: '🎬', etiqueta: ext.toUpperCase() };
+      }
+      if (['mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(ext)) {
+        return { clase: 'type-aud', icono: '🎵', etiqueta: ext.toUpperCase() };
+      }
+      return { clase: 'type-doc', icono: '📄', etiqueta: ext ? ext.toUpperCase() : 'ARCHIVO' };
+    }
+
+    function formatearTamano(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
     function filtrarArchivos() {
       const texto = document.getElementById('buscador').value.toLowerCase();
       const tipo = document.getElementById('filtroTipo').value;
@@ -267,13 +304,13 @@
 
       const filtrados = todosLosArchivos.filter(archivo => {
         const coincideTexto = archivo.name.toLowerCase().includes(texto);
-        const ext = archivo.name.split('.').pop().toLowerCase();
+        const ext = archivo.name.includes('.') ? archivo.name.split('.').pop().toLowerCase() : '';
 
         if (!coincideTexto) return false;
-        if (tipo === 'imagen') return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext);
-        if (tipo === 'video') return ['mp4', 'webm', 'mov', 'mkv'].includes(ext);
-        if (tipo === 'audio') return ['mp3', 'wav', 'ogg', 'm4a'].includes(ext);
-        if (tipo === 'otros') return !['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'mp4', 'webm', 'mov', 'mkv', 'mp3', 'wav', 'ogg', 'm4a'].includes(ext);
+        if (tipo === 'imagen') return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext);
+        if (tipo === 'video') return ['mp4', 'webm', 'mov', 'mkv', 'avi'].includes(ext);
+        if (tipo === 'audio') return ['mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(ext);
+        if (tipo === 'otros') return !['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'mp4', 'webm', 'mov', 'mkv', 'avi', 'mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(ext);
         return true;
       });
 
@@ -282,32 +319,36 @@
 
       filtrados.forEach(archivo => {
         const url = `${BASE_URL}/object/public/${BUCKET}/${encodeURIComponent(archivo.name)}`;
-        const ext = archivo.name.split('.').pop().toLowerCase();
-        const tamanoKB = archivo.metadata?.size ? (archivo.metadata.size / 1024).toFixed(1) + ' KB' : '';
-
-        let previewHTML = `<div class="icon">📄</div>`;
-        if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) {
-          previewHTML = `<img src="${url}" loading="lazy" alt="${archivo.name}">`;
-        } else if (['mp4', 'webm', 'mov'].includes(ext)) {
-          previewHTML = `<video src="${url}" preload="metadata" controls></video>`;
-        } else if (['mp3', 'wav', 'ogg', 'm4a'].includes(ext)) {
-          previewHTML = `<audio src="${url}" controls style="width:90%"></audio>`;
-        }
+        const ext = archivo.name.includes('.') ? archivo.name.split('.').pop().toLowerCase() : '';
+        const infoTipo = obtenerInfoTipo(ext);
+        const tamano = formatearTamano(archivo.metadata?.size);
+        const nombreVisible = archivo.name.replace(/^\d+_/, '');
 
         const card = document.createElement('div');
         card.className = 'file-card';
         card.innerHTML = `
-          <div class="preview">${previewHTML}</div>
+          <div class="preview ${infoTipo.clase}">
+            <div class="icon">${infoTipo.icono}</div>
+            <span class="type-badge">${infoTipo.etiqueta}</span>
+          </div>
           <div class="info">
-            <div class="name" title="${archivo.name}">${archivo.name}</div>
-            <div class="meta">${ext.toUpperCase()} • ${tamanoKB}</div>
+            <div class="name" title="${archivo.name}">${nombreVisible}</div>
+            <div class="meta">${tamano || 'Archivo'}</div>
             <div class="actions">
               <a href="${url}" target="_blank" class="btn-open">Abrir</a>
-              <button class="btn-copy" onclick="copiarEnlace('${url}', this)">Copiar URL</button>
-              <button class="btn-del" onclick="borrarArchivo('${archivo.name}')">✕</button>
+              <button class="btn-copy">Copiar</button>
+              <button class="btn-del">✕</button>
             </div>
           </div>
         `;
+
+        card.querySelector('.btn-copy').addEventListener('click', function () {
+          copiarEnlace(url, this);
+        });
+        card.querySelector('.btn-del').addEventListener('click', () => {
+          borrarArchivo(archivo.name);
+        });
+
         grid.appendChild(card);
       });
     }
@@ -315,7 +356,7 @@
     function copiarEnlace(url, boton) {
       navigator.clipboard.writeText(url);
       const original = boton.textContent;
-      boton.textContent = '¡Copiado!';
+      boton.textContent = '✓';
       setTimeout(() => boton.textContent = original, 1500);
     }
 
