@@ -133,13 +133,13 @@
 </head>
 <body>
   <header>
-    <h1>Servidor Cloud Público</h1>
-    <div class="stats" id="stats">Cargando motor...</div>
+    <h1>Servidor Cloud Nativo</h1>
+    <div class="stats" id="stats">Conectando directamente...</div>
   </header>
 
   <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
     <button class="btn" type="button">Seleccionar archivos</button>
-    <p>O arrastra y suelta múltiples archivos aquí (subida paralela instantánea)</p>
+    <p>O arrastra y suelta múltiples archivos aquí (conexión directa sin librerías)</p>
     <input type="file" id="fileInput" multiple hidden>
     <div id="estado"></div>
   </div>
@@ -160,25 +160,16 @@
 
   <script>
     const PROJECT_ID = 'yjxqpnxerftrdfltbjdb';
-    const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_8cV_-6JO4JIcwg8iaUG0UA_QFSEeTn1';
+    const BASE_URL = 'https://' + PROJECT_ID + '.supabase.co/storage/v1';
+    const API_KEY = 'sb_publishable_8cV_-6JO4JIcwg8iaUG0UA_QFSEeTn1';
     const BUCKET = 'archivos-publicos';
 
-    let supabaseClient;
-    let todosLosArchivos = [];
+    const HEADERS = {
+      'apikey': API_KEY,
+      'Authorization': 'Bearer ' + API_KEY
+    };
 
-    // Carga segura del SDK evitando recortes de URL
-    const sdk = document.createElement('script');
-    sdk.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-    sdk.onload = () => {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      cargarArchivos();
-    };
-    sdk.onerror = () => {
-      document.getElementById('stats').style.color = '#ef4444';
-      document.getElementById('stats').textContent = 'Error: No se pudo descargar el SDK.';
-    };
-    document.head.appendChild(sdk);
+    let todosLosArchivos = [];
 
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
@@ -198,7 +189,6 @@
     });
 
     async function subirMultiples(archivos) {
-      if (!supabaseClient) return;
       const estado = document.getElementById('estado');
       const lista = Array.from(archivos);
       estado.style.color = '#38bdf8';
@@ -207,49 +197,66 @@
       const promesas = lista.map(async (archivo) => {
         const limpio = archivo.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const nombreFinal = `${Date.now()}_${limpio}`;
-        return supabaseClient.storage.from(BUCKET).upload(nombreFinal, archivo, {
-          cacheControl: '3600',
-          upsert: false
+        const res = await fetch(`${BASE_URL}/object/${BUCKET}/${nombreFinal}`, {
+          method: 'POST',
+          headers: {
+            ...HEADERS,
+            'Content-Type': archivo.type || 'application/octet-stream',
+            'x-upsert': 'false'
+          },
+          body: archivo
         });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ message: res.statusText }));
+          throw new Error(err.message || err.error || 'Error al subir');
+        }
+        return res.json();
       });
 
-      const resultados = await Promise.all(promesas);
-      const errores = resultados.filter(r => r.error);
-
-      if (errores.length > 0) {
-        estado.style.color = '#ef4444';
-        estado.textContent = `Error al subir: ${errores[0].error.message}`;
-      } else {
+      try {
+        await Promise.all(promesas);
         estado.style.color = '#38bdf8';
         estado.textContent = `¡${lista.length} archivo(s) subidos con éxito!`;
         fileInput.value = '';
         cargarArchivos();
+      } catch (err) {
+        estado.style.color = '#ef4444';
+        estado.textContent = 'Error: ' + err.message;
       }
     }
 
     async function cargarArchivos() {
-      if (!supabaseClient) return;
       const stats = document.getElementById('stats');
-      stats.textContent = 'Conectando...';
+      stats.textContent = 'Sincronizando...';
 
       try {
-        const { data, error } = await supabaseClient.storage.from(BUCKET).list('', {
-          limit: 200,
-          sortBy: { column: 'created_at', order: 'desc' }
+        const res = await fetch(`${BASE_URL}/object/list/${BUCKET}`, {
+          method: 'POST',
+          headers: {
+            ...HEADERS,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            prefix: '',
+            limit: 200,
+            offset: 0,
+            sortBy: { column: 'created_at', order: 'desc' }
+          })
         });
 
-        if (error) {
+        const data = await res.json();
+        if (!res.ok) {
           stats.style.color = '#ef4444';
-          stats.textContent = 'Error Supabase: ' + error.message;
+          stats.textContent = 'Error Supabase: ' + (data.message || data.error || res.status);
           return;
         }
 
         stats.style.color = '#94a3b8';
-        todosLosArchivos = (data || []).filter(f => f.name !== '.emptyFolderPlaceholder');
+        todosLosArchivos = (Array.isArray(data) ? data : []).filter(f => f.name !== '.emptyFolderPlaceholder');
         filtrarArchivos();
       } catch (err) {
         stats.style.color = '#ef4444';
-        stats.textContent = 'Error de red: ' + err.message;
+        stats.textContent = 'Error de conexión: ' + err.message;
       }
     }
 
@@ -274,8 +281,7 @@
       grid.innerHTML = '';
 
       filtrados.forEach(archivo => {
-        const { data: urlData } = supabaseClient.storage.from(BUCKET).getPublicUrl(archivo.name);
-        const url = urlData.publicUrl;
+        const url = `${BASE_URL}/object/public/${BUCKET}/${encodeURIComponent(archivo.name)}`;
         const ext = archivo.name.split('.').pop().toLowerCase();
         const tamanoKB = archivo.metadata?.size ? (archivo.metadata.size / 1024).toFixed(1) + ' KB' : '';
 
@@ -315,13 +321,18 @@
 
     async function borrarArchivo(nombre) {
       if (!confirm(`¿Eliminar ${nombre}?`)) return;
-      const { error } = await supabaseClient.storage.from(BUCKET).remove([nombre]);
-      if (error) {
-        alert('Error al borrar: ' + error.message);
+      const res = await fetch(`${BASE_URL}/object/${BUCKET}/${encodeURIComponent(nombre)}`, {
+        method: 'DELETE',
+        headers: HEADERS
+      });
+      if (!res.ok) {
+        alert('Error al borrar archivo');
       } else {
         cargarArchivos();
       }
     }
+
+    cargarArchivos();
   </script>
 </body>
 </html>
