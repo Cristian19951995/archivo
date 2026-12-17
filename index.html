@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nube Pública Avanzada</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -160,7 +160,8 @@
   <div class="grid" id="gridArchivos"></div>
 
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
+    const PROJECT_ID = 'yjxqpnxerftrdfltbjdb';
+    const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_8cV_-6JO4JIcwg8iaUG0UA_QFSEeTn1';
     const BUCKET = 'archivos-publicos';
 
@@ -168,7 +169,8 @@
     let todosLosArchivos = [];
 
     if (!window.supabase) {
-      document.getElementById('stats').textContent = 'Error: No se cargó la librería de Supabase.';
+      document.getElementById('stats').style.color = '#ef4444';
+      document.getElementById('stats').textContent = 'Error: Bloqueo de red al cargar librería.';
     } else {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
@@ -194,6 +196,7 @@
       if (!supabaseClient) return;
       const estado = document.getElementById('estado');
       const lista = Array.from(archivos);
+      estado.style.color = '#38bdf8';
       estado.textContent = `Subiendo ${lista.length} archivo(s)...`;
 
       const promesas = lista.map(async (archivo) => {
@@ -222,7 +225,7 @@
     async function cargarArchivos() {
       if (!supabaseClient) return;
       const stats = document.getElementById('stats');
-      stats.textContent = 'Conectando con Supabase...';
+      stats.textContent = 'Conectando...';
 
       try {
         const { data, error } = await supabaseClient.storage.from(BUCKET).list('', {
@@ -232,7 +235,7 @@
 
         if (error) {
           stats.style.color = '#ef4444';
-          stats.textContent = 'Error de Supabase: ' + error.message;
+          stats.textContent = 'Error Supabase: ' + error.message;
           return;
         }
 
