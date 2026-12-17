@@ -2,8 +2,15 @@ const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8cV_-6JO4JIcwg8iaUG0UA_QFSEeTn1';
 const BUCKET = 'archivos-publicos';
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient;
 let todosLosArchivos = [];
+
+// Verificar que la librería cargó correctamente
+if (!window.supabase) {
+  document.getElementById('stats').textContent = 'Error: No se pudo cargar la librería de Supabase.';
+} else {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
 
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('fileInput');
@@ -23,6 +30,7 @@ fileInput.addEventListener('change', () => {
 });
 
 async function subirMultiples(archivos) {
+  if (!supabaseClient) return;
   const estado = document.getElementById('estado');
   const lista = Array.from(archivos);
   estado.textContent = `Subiendo ${lista.length} archivo(s) en paralelo...`;
@@ -40,8 +48,10 @@ async function subirMultiples(archivos) {
   const errores = resultados.filter(r => r.error);
 
   if (errores.length > 0) {
-    estado.textContent = `Error en ${errores.length} archivo(s): ${errores[0].error.message}`;
+    estado.style.color = '#ef4444';
+    estado.textContent = `Error al subir: ${errores[0].error.message}`;
   } else {
+    estado.style.color = '#38bdf8';
     estado.textContent = `¡${lista.length} archivo(s) subidos con éxito!`;
     fileInput.value = '';
     cargarArchivos();
@@ -49,18 +59,29 @@ async function subirMultiples(archivos) {
 }
 
 async function cargarArchivos() {
-  const { data, error } = await supabaseClient.storage.from(BUCKET).list('', {
-    limit: 200,
-    sortBy: { column: 'created_at', order: 'desc' }
-  });
+  if (!supabaseClient) return;
+  const stats = document.getElementById('stats');
+  stats.textContent = 'Conectando con Supabase...';
 
-  if (error) {
-    document.getElementById('stats').textContent = 'Error al conectar: ' + error.message;
-    return;
+  try {
+    const { data, error } = await supabaseClient.storage.from(BUCKET).list('', {
+      limit: 200,
+      sortBy: { column: 'created_at', order: 'desc' }
+    });
+
+    if (error) {
+      stats.style.color = '#ef4444';
+      stats.textContent = 'Error de Supabase: ' + error.message;
+      return;
+    }
+
+    stats.style.color = '#94a3b8';
+    todosLosArchivos = (data || []).filter(f => f.name !== '.emptyFolderPlaceholder');
+    filtrarArchivos();
+  } catch (err) {
+    stats.style.color = '#ef4444';
+    stats.textContent = 'Error de red: ' + err.message;
   }
-
-  todosLosArchivos = data.filter(f => f.name !== '.emptyFolderPlaceholder');
-  filtrarArchivos();
 }
 
 function filtrarArchivos() {
@@ -125,8 +146,12 @@ function copiarEnlace(url, boton) {
 
 async function borrarArchivo(nombre) {
   if (!confirm(`¿Eliminar ${nombre}?`)) return;
-  await supabaseClient.storage.from(BUCKET).remove([nombre]);
-  cargarArchivos();
+  const { error } = await supabaseClient.storage.from(BUCKET).remove([nombre]);
+  if (error) {
+    alert('Error al borrar: ' + error.message);
+  } else {
+    cargarArchivos();
+  }
 }
 
 cargarArchivos();
