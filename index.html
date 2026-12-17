@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nube Pública Avanzada</title>
-  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -135,7 +134,7 @@
 <body>
   <header>
     <h1>Servidor Cloud Público</h1>
-    <div class="stats" id="stats">Iniciando...</div>
+    <div class="stats" id="stats">Cargando motor...</div>
   </header>
 
   <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
@@ -168,12 +167,18 @@
     let supabaseClient;
     let todosLosArchivos = [];
 
-    if (!window.supabase) {
-      document.getElementById('stats').style.color = '#ef4444';
-      document.getElementById('stats').textContent = 'Error: Bloqueo de red al cargar librería.';
-    } else {
+    // Carga segura del SDK evitando recortes de URL
+    const sdk = document.createElement('script');
+    sdk.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+    sdk.onload = () => {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    }
+      cargarArchivos();
+    };
+    sdk.onerror = () => {
+      document.getElementById('stats').style.color = '#ef4444';
+      document.getElementById('stats').textContent = 'Error: No se pudo descargar el SDK.';
+    };
+    document.head.appendChild(sdk);
 
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
@@ -317,8 +322,6 @@
         cargarArchivos();
       }
     }
-
-    cargarArchivos();
   </script>
 </body>
 </html>
