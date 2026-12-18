@@ -67,7 +67,7 @@
       flex-wrap: wrap;
       margin-bottom: 16px;
     }
-    input[type="text"], select {
+    select {
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
@@ -76,7 +76,6 @@
       font-size: 0.85rem;
       outline: none;
     }
-    input[type="text"] { flex: 1; min-width: 200px; }
 
     /* Cuadrícula más compacta */
     .grid {
@@ -163,7 +162,6 @@
   </div>
 
   <div class="toolbar">
-    <input type="text" id="buscador" placeholder="Buscar archivo por nombre..." oninput="filtrarArchivos()">
     <select id="filtroTipo" onchange="filtrarArchivos()">
       <option value="todos">Todos los formatos</option>
       <option value="imagen">Imágenes</option>
@@ -298,15 +296,12 @@
     }
 
     function filtrarArchivos() {
-      const texto = document.getElementById('buscador').value.toLowerCase();
       const tipo = document.getElementById('filtroTipo').value;
       const grid = document.getElementById('gridArchivos');
 
       const filtrados = todosLosArchivos.filter(archivo => {
-        const coincideTexto = archivo.name.toLowerCase().includes(texto);
         const ext = archivo.name.includes('.') ? archivo.name.split('.').pop().toLowerCase() : '';
 
-        if (!coincideTexto) return false;
         if (tipo === 'imagen') return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext);
         if (tipo === 'video') return ['mp4', 'webm', 'mov', 'mkv', 'avi'].includes(ext);
         if (tipo === 'audio') return ['mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(ext);
